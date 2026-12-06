@@ -18,6 +18,7 @@ include { VIRAL_CONSENSUS as CALL_INDIVIDUAL_CONSENSUS            } from '../mod
 include { REMOVE_TRAILING_FASTA_NS								  } from '../modules/local/remove_trailing_fasta_ns/main.nf'
 include { BLAST_MAKEBLASTDB										  } from '../modules/nf_core/blast/makeblastdb/main.nf'
 include { BLAST_BLASTN											  } from '../modules/nf_core/blast/blastn/main.nf'
+include { PARSE_BLAST_HITS		   		   	  				      } from '../modules/local/parse_blast_hits/main.nf'
 include { CREATE_SUMMARY		   		   	  				      } from '../modules/local/create_summary/main.nf'
 include { MERGE_SUMMARIES		   		   	  				      } from '../modules/local/merge_summary/main.nf'
 
@@ -176,6 +177,9 @@ workflow NANOPORE_WORKFLOW {
   
   // run blastn
   BLAST_BLASTN ( INDIVIDUAL_CONSENSUS_SEQUENCE_FILTERED, BLAST_MAKEBLASTDB.out.db )
+  
+  // parse only the top hits from blastn output
+  PARSE_BLAST_HITS ( BLAST_BLASTN.out.txt )
   
   // create summary channel
   bam_consensus =
