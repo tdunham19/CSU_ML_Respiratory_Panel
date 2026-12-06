@@ -1,7 +1,7 @@
 process CREATE_SUMMARY {
 
     tag "${meta.id}_${meta.target}"
-    // label 'process_single'
+    label 'process_single'
     label "no_publish"
     
     conda "${moduleDir}/environment.yml"

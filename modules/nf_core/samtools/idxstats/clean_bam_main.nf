@@ -3,7 +3,7 @@
 
 process CLEAN_BAM_HEADER {
     tag "${meta.id}"
-    // label 'process_single'
+    label 'process_single'
     label "no_publish"
 
     conda "${moduleDir}/environment.yml"

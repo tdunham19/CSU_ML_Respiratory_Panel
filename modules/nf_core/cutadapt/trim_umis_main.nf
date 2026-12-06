@@ -3,7 +3,7 @@
 
 process TRIM_UMIS {
     tag "$meta.id"
-    // label 'process_medium'
+    label 'process_medium'
     label "no_publish"
 
     conda "${moduleDir}/environment.yml"

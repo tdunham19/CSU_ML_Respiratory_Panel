@@ -3,7 +3,7 @@
 
 process BAMTOOLS_SPLIT {
     tag "$meta.id"
-    // label 'process_low'
+    label 'process_low'
     label "no_publish"
 
     conda "${moduleDir}/environment.yml"
