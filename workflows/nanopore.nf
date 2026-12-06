@@ -16,6 +16,8 @@ include { BAMTOOLS_SPLIT as SPLIT_BAM_BY_TARGET              	  } from '../modul
 include { CLEAN_BAM_HEADER              	 			          } from '../modules/nf_core/samtools/idxstats/clean_bam_main.nf'
 include { VIRAL_CONSENSUS as CALL_INDIVIDUAL_CONSENSUS            } from '../modules/local/viral_consensus/main.nf'
 include { REMOVE_TRAILING_FASTA_NS								  } from '../modules/local/remove_trailing_fasta_ns/main.nf'
+include { BLAST_MAKEBLASTDB										  } from '../modules/nf_core/blast/makeblastdb/main.nf'
+include { BLAST_BLASTN											  } from '../modules/nf_core/blast/blastn/main.nf'
 include { CREATE_SUMMARY		   		   	  				      } from '../modules/local/create_summary/main.nf'
 include { MERGE_SUMMARIES		   		   	  				      } from '../modules/local/merge_summary/main.nf'
 
@@ -167,6 +169,13 @@ workflow NANOPORE_WORKFLOW {
   INDIVIDUAL_CONSENSUS_SEQUENCE_FILTERED = REMOVE_TRAILING_FASTA_NS.out.filter { meta, fasta ->
     fasta.text.readLines().find { it && !it.startsWith(">") } != null 
     }
+    
+  // run individual consensus sequences through blast
+  // make blast database 
+  BLAST_MAKEBLASTDB ( ch_reference )
+  
+  // run blastn
+  BLAST_BLASTN ( INDIVIDUAL_CONSENSUS_SEQUENCE_FILTERED, BLAST_MAKEBLASTDB.out.db )
   
   // create summary channel
   bam_consensus =
