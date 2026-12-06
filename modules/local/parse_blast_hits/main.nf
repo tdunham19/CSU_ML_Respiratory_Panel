@@ -2,7 +2,7 @@ process PARSE_BLAST_HITS {
 
     tag "$meta.id"
     label 'process_single'
-    // label "no_publish"
+    label "no_publish"
 
     input:
     tuple val(meta), path(blast_report)

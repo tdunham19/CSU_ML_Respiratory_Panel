@@ -192,13 +192,18 @@ workflow NANOPORE_WORKFLOW {
   summary_input = bam_consensus.map { key, meta, bam, consensus -> tuple(meta.target, meta, bam, consensus)
         }
         .combine(individual_references.map { meta, reference -> tuple(meta.target, reference)
-                }
+            }
         )
         .filter { target1, meta, bam, consensus, target2, reference -> target1 == target2
         }
-        .map { target1, meta, bam, consensus, target2, reference -> tuple(meta, bam, consensus, reference)
+        .map { target1, meta, bam, consensus, target2, reference -> tuple("${meta.id}|${meta.target}", meta, bam, consensus, reference)
         }
-             		  
+        .join(PARSE_BLAST_HITS.out.blast_hits.map { meta, blast_hits -> tuple("${meta.id}|${meta.target}", blast_hits)
+            }
+        )
+        .map { key, meta, bam, consensus, reference, blast_hits -> tuple(meta, bam, consensus, reference, blast_hits)
+        }
+                    		  
   // create final summary table for each sample then merge into one with all samples
   // contains: barcode, target, reads aligned, genome coverage, and an overall Y/N/suspect result
   CREATE_SUMMARY ( summary_input )
