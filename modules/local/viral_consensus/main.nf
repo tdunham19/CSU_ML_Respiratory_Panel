@@ -1,6 +1,6 @@
 process VIRAL_CONSENSUS {
     tag "$meta.id"
-    // label 'process_single'
+    label 'process_single'
     label "no_publish"
 
     conda "${moduleDir}/environment.yml"
@@ -15,9 +15,9 @@ process VIRAL_CONSENSUS {
     val(min_freq)
 
     output:
-    tuple val(meta), path(ref_fasta), path("*.consensus.fa") , emit: refseq_and_new
-    tuple val(meta), path("*.consensus.fa")                  , emit: fasta
-    tuple val(meta), path("*.position_counts.txt")           , emit: position_counts
+    tuple val(meta), path(ref_fasta), path("*_consensus.fa") , emit: refseq_and_new
+    tuple val(meta), path("*_consensus.fa")                  , emit: fasta
+    tuple val(meta), path("*_position_counts.txt")           , emit: position_counts
     tuple val(meta), path(ref_fasta)                         , emit: refseq
     path "versions.yml"                                      , emit: versions
 
@@ -32,8 +32,8 @@ process VIRAL_CONSENSUS {
     viral_consensus \
         -i $bam \
         -r $ref_fasta \
-        -o ${prefix}.${ref_base}.consensus.fa \
-        -op ${prefix}.${ref_base}.position_counts.txt \
+        -o ${prefix}_${ref_base}_consensus.fa \
+        -op ${prefix}_${ref_base}_position_counts.txt \
         -q $min_qual \
         -d $min_depth \
         -f $min_freq \
@@ -49,8 +49,8 @@ process VIRAL_CONSENSUS {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def ref_base = ref_fasta.baseName
     """
-    echo "" > ${prefix}.${ref_base}.consensus.fa 
-    echo "" > ${prefix}.${ref_base}.position_counts.txtx 
+    echo "" > ${prefix}_${ref_base}_consensus.fa 
+    echo "" > ${prefix}_${ref_base}_position_counts.txt
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

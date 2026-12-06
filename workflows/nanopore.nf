@@ -2,7 +2,7 @@
 
 nextflow.enable.dsl=2
 
-// include modules from nf-core
+// include local modules and modules from nf-core
 include { DEMUX											 	 	  } from '../modules/nf_core/cutadapt/demux_main.nf'
 include { COUNT_DEMUX_READS									 	  } from '../modules/local/count_demux_reads/main.nf'
 include { NANOPLOT as NANOPLOT_PRE_TRIM					 	 	  } from '../modules/nf_core/nanoplot/main.nf'
