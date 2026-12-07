@@ -185,5 +185,5 @@ Potential issues and recommended solutions are detailed below.
 
 | Issue  | Solution | Description |
 | ------------- | ------------- | ------------- |
-| Missing or extra barcodes  | Increase params.min_demux_reads in nextflow.config | More reads are required to keep the barcode for downstream analysis |
+| Missing or extra barcodes  | Increase `params.min_demux_reads` in the nextflow.config file | More reads are required to keep the barcode for downstream analysis |
 | Unexpected or off-target sequences  | BLAST output against full nucleotide database [NCBI BLASTN](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastn&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome) | Querying against the full NCBI nucleotide database can help identify unexpected or off-target amplification products that are not represented in the assay target database. |
