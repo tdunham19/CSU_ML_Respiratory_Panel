@@ -3,7 +3,7 @@
 [![Nextflow](https://img.shields.io/badge/Nextflow%20DSL2-=24.10.6-2B3B5C?logo=nextflow&logoColor=fff&style=flat-square&labelColor=0DC09D)](https://www.nextflow.io/)
 [![Singularity](https://img.shields.io/badge/Singularity-%E2%89%A53.8.6-1d355c.svg?labelColor=9966ff)](https://sylabs.io/docs/)
 
-# Colorado State University Molecular Loop Respiratory Pathogen Panel Pipeline
+# Colorado State University Molecular Loop Respiratory Pathogen Pipeline
 The CSU_ML_Respiratory_Panel Nextflow pipeline is meant to analyze long read sequences produced by the 'CSU Molecular Loop Nanopore Workflow'. 
 This workflow screens for 13 different respiratory pathogens covering 17 different gene targets. 
 
@@ -19,6 +19,7 @@ This workflow screens for 13 different respiratory pathogens covering 17 differe
 - [Stopping and Resuming](#Stopping-and-Resuming)
 - [Software Versions](#Software-Versions)
 - [Dependencies](#Dependencies)
+- [Troubleshooting](#Troubleshooting)
 
 ## CSU Molecular Loop Nanopore Workflow
 
@@ -63,33 +64,36 @@ The CSU_ML_Respiratory_Panel is a nextflow pipeline that will perform demultiple
 	- One input *.fastq.gz should be used at a time unless unique ML2100 indexes are used across runs.
 	- To reduce the chance of misclassification during demultiplexing, one barcode file containing ONLY THE USED/EXPECTED barcodes should be used. 
 - Preprocessing via trimming of the Nanopore adapters (porechop), molecular loop UMIs (cutadapt), and molecular loop arms (cuadapt) is also necessary. Final trimmed reads are provided for any further analysis.
-- Alignment is performed against 17 different gene targets (See [Assay Targets](#Assay-Targets)) and consensus sequences are generated from each individual target alignments. 
+- Reference based alignment is performed against 17 different gene targets (See [Assay Targets](#Assay-Targets)) and consensus sequences are generated from each individual target alignments. 
 	- The pipeline generates consensus sequences using the following thresholds: minimum quality score of 5, depth of 2, and frequency of 0.25. Users can modify these settings in the nextflow.config file (nanopore_min_qual, nanopore_min_depth, & nanopore_min_freq).
+- BLASTN is used to query each consensus sequence against a BLAST database generated from the 17 different gene targets to validate the consensus. A custom reference database is used instead of the full NCBI nucleotide database to reduce storage and computational requirements. 
 
 
 ## Input Files
 Nanopore long reads generated using the [CSU Molecular Loop Nanopore Workflow](#CSU-Molecular-Loop-Nanopore-Workflow)
-- IMPORTANT
+- **IMPORTANT**
 	- One input *.fastq.gz should be used at a time unless unique ML2100 indexes are used across runs. Demultiplexing cannot identify re-used barcodes across runs.
 	- Input files must be contained in a directory where it is the ONLY *.fastq.gz (it is recommended to create a new directory for the input raw reads).
 
 Barcode file containing ML2100 indexes that are used.
-- IMPORTANT
+- **IMPORTANT**
 	- To reduce the chance of misclassification during demultiplexing, one barcode file containing ONLY THE USED/EXPECTED barcodes should be used. 
 	- The pipeline provides a file containing [all 96 barcodes](/barcode/ML_custom_sequences_withRC.fasta), the user can subset this based on the barcodes that were used. 
 
 
 ## Output Files
-- aligned_to_ref
-	- *.bam containing reads aligned to each gene target (refseq)
-- consensus_sequences
-	- *.fa containing consensus sequence generated for each gene target
+- quality_control
+	- *.html containing NanoPlot reports (pre and post trimming)
 - final_trimmed_reads
 	- *.fastq.gz containing preprocessed reads (demultiplexed & trimmed adapters, UMIs, and arms)
 - individual_references
 	- *.fa containing individual reference sequences used for each gene target
-- quality_control
-	- *.html containing NanoPlot reports (pre and post trimming)
+- aligned_to_ref
+	- *.bam containing reads aligned to each gene target (refseq)
+- consensus_sequences
+	- *.fa containing consensus sequence generated for each gene target
+- blast
+	- *.txt containing BLASTN alignment report
 - final_summary.tsv
 # ![tdunham19/CSU_ML_Respiratory_Panel](docs/images/CSU_ML_Nanopore_Pipelipeline_TSV_Output.png)
 
@@ -103,7 +107,9 @@ Barcode file containing ML2100 indexes that are used.
 6. Alignment against all gene targets (n=17): Minimap2
 7. Filter out empty alignments & separate into one alignment per barcode and target: Samtools
 8. Call consensus sequences for each individual target: ViralConsensus
-9. Calculate genome coverage and collate results table: Samtools
+9. Build a BLAST database from all gene targets (n=17): blast_makeblastdb
+10. Query BLAST database with each consensus sequence: blast_blastn
+11. Calculate genome coverage and collate results table: Samtools
 
 
 ## Running the Pipeline
@@ -114,10 +120,12 @@ git clone https://github.com/tdunham19/CSU_ML_Respiratory_Panel.git
 
 2. Test the pipeline to ensure that it is working correctly: [Test Pipeline](#Test-Pipeline)
 
-3. Set the supported version of Nextflow (v24.10.6):
+3. Set the required version of Nextflow (v24.10.6):
 ```
 export NXF_VER=24.10.6
 ```
+
+**Note:** When processing larger data files it is recommended to run the pipeline in the background through `screen`.
 
 4. Run the pipeline: The user MUST specify which barcode file to use and where the input fastq files are located. The user has the option to specify the output directory.
 ```
@@ -129,9 +137,9 @@ nextflow run main.nf --fastq_dir --barcode --outdir
 
 To test if the pipeline is working properly the pipeline is provided with a [test file](/test/). 
 
-The testing is successful if the pipeline completes all steps with no errors.
+The testing is successful if the pipeline completes all steps with no errors. Results are located in the /test/results/ directory.
 
-Before testing, set the supported version of Nextflow (v24.10.6):
+Before testing, set Nextflow to the supported version (v24.10.6):
 ```
 export NXF_VER=24.10.6
 ```
@@ -152,6 +160,7 @@ control(^) C
 nextflow run main.nf --fastq_dir --barcode --outdir -resume
 ```
 
+
 ## Software Versions
 | Software  | Version |
 | ------------- | ------------- |
@@ -162,9 +171,19 @@ nextflow run main.nf --fastq_dir --barcode --outdir -resume
 | Samtools  | 1.25  |
 | Bamtools  |2.5.2  |
 | ViralConsensus  | 0.0.6  |
+| blast  | 2.17.0 |
 
 
 ## Dependencies
 To run the pipeline the user will need to be working on a computer that has nextflow and singularity installed. It is recommended to install nextflow and singularity in a conda environment. 
 - This pipeline requires Nextflow v24.10.6 [Installation - Nextflow Documentation](https://www.nextflow.io/docs/latest/install.html). 
 - The pipeline requires singularity v3.8.6 or newer [Installation - conda-forge/singularity](https://anaconda.org/channels/conda-forge/packages/singularity/overview). 
+
+
+## Troubleshooting
+Potential issues and recommended solutions are detailed below. 
+
+| Issue  | Solution | Description |
+| ------------- | ------------- | ------------- |
+| Missing or extra barcodes  | Increase params.min_demux_reads in nextflow.config | More reads are required to keep the barcode for downstream analysis |
+| Unexpected or off-target sequences  | BLAST output against full nucleotide database [NCBI BLASTN](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastn&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome) | Querying against the full NCBI nucleotide database can help identify unexpected or off-target amplification products that are not represented in the assay target database. |
