@@ -23,7 +23,7 @@ This workflow screens for 13 different respiratory pathogens covering 17 differe
 
 ## CSU Molecular Loop Nanopore Workflow
 
-- Step 1: [RNA Extraction with MagMax CORE kit](docs/CSU_Molecular_Loop_Nanopore_Workflow/MagMAX_Core_KingFisher_Simple_Extraction_Protocol.xlsx)
+- Step 1: [RNA Extraction with MagMax CORE kit](docs/CSU_Molecular_Loop_Nanopore_Workflow/MagMAX_Core_KingFisher_Simple_Extraction_Protocol.xlsx) 
 
 - Step 2: [Molecular Loop Multiplex Viral Target Capture Kit for Nanopore Technologies](docs/CSU_Molecular_Loop_Nanopore_Workflow/ML_Multiplex_Viral_Target_Capture_ONT_User_Guide_v1.1.pdf)
 	- [Molecular Loop Index Primer Kit for Nanopore Technologies](docs/CSU_Molecular_Loop_Nanopore_Workflow/ML_Index_Primer_Kit_Nanopore_ML2100-ON_v1.pdf)
