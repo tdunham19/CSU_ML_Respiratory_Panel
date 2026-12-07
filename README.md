@@ -23,9 +23,9 @@ This workflow screens for 13 different respiratory pathogens covering 17 differe
 
 ## CSU Molecular Loop Nanopore Workflow
 
-- [Molecular Loop Protocol](https://molecularloop.com/wp-content/uploads/2026/09/Multiplex-Viral-RNA-Target-Capture-Protocol_ONT_v1.0.pdf)
-- [Molecular Loop Index Primer Kit for Nanopore Technologies](https://molecularloop.com/wp-content/uploads/2025/05/ML2100-ON_Product-Data-Sheet_v1.pdf)
-- [Nanopore Sequencing Protocol](https://nanoporetech.com/document/genomic-dna-by-ligation-sqk-lsk114)
+- [Molecular Loop Multiplex Viral Target Capture Kit for Nanopore Technologies](docs/CSU_Molecular_Loop_Nanopore_Workflow/ML_Multiplex_Viral_Target_Capture_ONT_User_Guide_v1.1.pdf)
+- [Molecular Loop Index Primer Kit for Nanopore Technologies](docs/CSU_Molecular_Loop_Nanopore_Workflow/ML_Index_Primer_Kit_Nanopore_ML2100-ON_v1.pdf)
+- [SQK-LSK114 Nanopore Sequencing Protocol](docs/CSU_Molecular_Loop_Nanopore_Workflow/ligation-sequencing-amplicons-sqk-lsk114-document-document-GridION-24Sep2025.pdf)
 
 
 ## Assay Targets 
